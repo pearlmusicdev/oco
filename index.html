@@ -27,6 +27,30 @@ footer{background:#111;color:#fff;padding:33px 0}.foot{display:flex;justify-cont
 @media(max-width:780px){.wrap{width:calc(100% - 40px)}header{height:70px;padding-block:10px}nav{gap:13px}nav a:not(.pill){display:none}.hero{min-height:620px;padding:80px 20px}.hero h1{font-size:clamp(68px,15vw,108px)}.hero-content{width:100%}.head{display:block}.head p{margin-top:20px}.platforms{grid-template-columns:1fr}.platform{min-height:280px}section{padding:75px 0}.steps{grid-template-columns:1fr}.step,.step+.step{padding:22px 0;border-right:0;border-bottom:1px solid #444;min-height:unset}.step h3{margin:23px 0 8px}.eligibility,.apply-grid{grid-template-columns:1fr;gap:40px}.form{grid-template-columns:1fr}.field.full,.form button,.status{grid-column:auto}.foot{align-items:flex-start;flex-direction:column}.copyright{text-align:left}}
 @media(max-width:780px){.hero{min-height:620px;padding:75px 20px}.hero-content{max-width:100%;width:100%}.brand-caption{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+/* Pearl Music cookie preferences */
+.cookie-banner{position:fixed;left:24px;bottom:24px;z-index:1000;width:min(460px,calc(100vw - 48px));padding:25px;background:#fff;color:#111;border:1px solid #d8d8d2;box-shadow:0 18px 60px rgba(0,0,0,.18);display:none}
+.cookie-banner.is-open{display:block;animation:cookie-in .28s ease both}
+.cookie-banner h2{font-size:22px;letter-spacing:-.06em;margin:8px 0}
+.cookie-banner p{font-size:12px;line-height:1.75;color:#666;margin:0 0 17px}
+.cookie-kicker{font:9px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#777}
+.cookie-actions{display:flex;flex-wrap:wrap;gap:8px}
+.cookie-actions button,.cookie-save{border:1px solid #111;border-radius:30px;padding:11px 15px;background:#fff;color:#111;font-size:11px;font-weight:800;cursor:pointer}
+.cookie-actions .cookie-primary,.cookie-save{background:#111;color:#fff}
+.cookie-actions button:hover,.cookie-save:hover{opacity:.72}
+.cookie-options{display:none;border-top:1px solid #e4e4df;margin-top:18px;padding-top:14px}
+.cookie-options.is-open{display:block}
+.cookie-option{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:10px 0;border-bottom:1px solid #eee;font-size:12px}
+.cookie-option small{display:block;color:#888;font-size:10px;margin-top:3px}
+.cookie-option input{width:17px;height:17px;accent-color:#111}
+.cookie-required{font:9px var(--mono);color:#777}
+.cookie-save{margin-top:14px}
+.cookie-fab{position:fixed;right:24px;bottom:24px;z-index:999;width:54px;height:54px;border:1px solid #fff;border-radius:50%;background:#111;color:#fff;display:grid;place-items:center;box-shadow:0 8px 28px rgba(0,0,0,.2);cursor:pointer;transition:transform .2s,background .2s}
+.cookie-fab:hover{transform:translateY(-3px);background:#333}
+.cookie-fab svg{width:25px;height:25px}
+@keyframes cookie-in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){.cookie-banner{left:12px;bottom:78px;width:calc(100vw - 24px);padding:21px}.cookie-fab{right:16px;bottom:16px;width:50px;height:50px}}
+
 </style>
 </head>
 <body>
@@ -52,4 +76,71 @@ footer{background:#111;color:#fff;padding:33px 0}.foot{display:flex;justify-cont
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.12});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
 const type=document.getElementById('applicant'),checks=[...document.querySelectorAll('input[name="platform"]')];type.addEventListener('change',()=>{if(type.value==='Independent artist'){checks[0].checked=true;checks[1].checked=false;checks[1].disabled=true}else if(type.value==='Record label'){checks.forEach(c=>{c.checked=true;c.disabled=false})}else checks.forEach(c=>c.disabled=false)});
 document.getElementById('request-form').addEventListener('submit',e=>{e.preventDefault();const selected=checks.filter(c=>c.checked);document.getElementById('status').textContent=selected.length?'Preview only — your information has not been sent. Submission will be enabled once OCO’s application service is connected.':'Please select at least one platform.'});
-</script></body></html>
+
+/* Cookie consent is stored as a first-party preference cookie. No optional
+   tracking scripts are loaded by this page; categories are ready for future integrations. */
+(()=>{
+ const banner=document.getElementById('cookie-banner');
+ const settings=document.getElementById('cookie-settings');
+ const options=document.getElementById('cookie-options');
+ const customise=document.getElementById('cookie-customise');
+ const pref=document.getElementById('cookie-preferences');
+ const analytics=document.getElementById('cookie-analytics');
+ const marketing=document.getElementById('cookie-marketing');
+ const key='pearl_music_cookie_consent';
+ const read=()=>{
+   const match=document.cookie.split('; ').find(row=>row.startsWith(key+'='));
+   if(!match)return null;
+   try{return JSON.parse(decodeURIComponent(match.split('=').slice(1).join('=')))}catch{return null}
+ };
+ const write=value=>{
+   const payload={essential:true,preferences:!!value.preferences,analytics:!!value.analytics,marketing:!!value.marketing,updatedAt:new Date().toISOString()};
+   document.cookie=key+'='+encodeURIComponent(JSON.stringify(payload))+'; Max-Age=31536000; Path=/; SameSite=Lax';
+   banner.classList.remove('is-open');
+ };
+ const open=()=>{
+   const saved=read();
+   pref.checked=!!(saved&&saved.preferences);
+   analytics.checked=!!(saved&&saved.analytics);
+   marketing.checked=!!(saved&&saved.marketing);
+   options.classList.remove('is-open');
+   customise.setAttribute('aria-expanded','false');
+   banner.classList.add('is-open');
+ };
+ document.getElementById('cookie-accept').addEventListener('click',()=>write({preferences:true,analytics:true,marketing:true}));
+ document.getElementById('cookie-reject').addEventListener('click',()=>write({preferences:false,analytics:false,marketing:false}));
+ document.getElementById('cookie-save').addEventListener('click',()=>write({preferences:pref.checked,analytics:analytics.checked,marketing:marketing.checked}));
+ customise.addEventListener('click',()=>{
+   const expanded=options.classList.toggle('is-open');
+   customise.setAttribute('aria-expanded',String(expanded));
+ });
+ settings.addEventListener('click',open);
+ if(!read())open();
+})();
+
+</script>
+<aside class="cookie-banner" id="cookie-banner" role="dialog" aria-modal="false" aria-labelledby="cookie-title" aria-describedby="cookie-description">
+  <div class="cookie-kicker">A note from Pearl Music</div>
+  <h2 id="cookie-title">Your privacy, your choice.</h2>
+  <p id="cookie-description"><strong>Pearl Music</strong> would like to use cookies and similar technologies to keep this website working, remember your preferences, and understand how the site is used. You can accept all, reject optional cookies, or customise your choices. Essential cookies are always on.</p>
+  <div class="cookie-actions">
+    <button class="cookie-primary" id="cookie-accept" type="button">Accept all</button>
+    <button id="cookie-reject" type="button">Reject optional</button>
+    <button id="cookie-customise" type="button" aria-expanded="false" aria-controls="cookie-options">Customise</button>
+  </div>
+  <div class="cookie-options" id="cookie-options">
+    <div class="cookie-option"><div><strong>Essential</strong><small>Required for core website functions.</small></div><span class="cookie-required">ALWAYS ON</span></div>
+    <label class="cookie-option"><span><strong>Preferences</strong><small>Remember choices such as display settings.</small></span><input id="cookie-preferences" type="checkbox"></label>
+    <label class="cookie-option"><span><strong>Analytics</strong><small>Help understand how visitors use the website.</small></span><input id="cookie-analytics" type="checkbox"></label>
+    <label class="cookie-option"><span><strong>Marketing</strong><small>Used for relevant campaign measurement.</small></span><input id="cookie-marketing" type="checkbox"></label>
+    <button class="cookie-save" id="cookie-save" type="button">Save my choices</button>
+  </div>
+</aside>
+<button class="cookie-fab" id="cookie-settings" type="button" aria-label="Cookie settings" title="Cookie settings">
+  <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M17.3 4.1c-.2 2.7 1.8 4.8 4.5 4.8.5 0 1-.1 1.5-.3.1.5.2 1 .2 1.5 0 2.4 1.9 4.3 4.3 4.3.2 0 .4 0 .6-.1.2 1 .3 2 .3 3.1 0 7.1-5.7 12.8-12.8 12.8S3.1 24.5 3.1 17.4 8.8 4.6 15.9 4.6c.5 0 .9 0 1.4-.1Z" fill="currentColor"/>
+    <circle cx="11" cy="13" r="1.5" fill="#111"/><circle cx="18" cy="19" r="1.5" fill="#111"/><circle cx="11.5" cy="22" r="1.2" fill="#111"/><circle cx="23" cy="14" r="1.1" fill="#111"/>
+  </svg>
+</button>
+
+</body></html>
