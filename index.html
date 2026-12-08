@@ -77,6 +77,33 @@ const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isInte
 const type=document.getElementById('applicant'),checks=[...document.querySelectorAll('input[name="platform"]')];type.addEventListener('change',()=>{if(type.value==='Independent artist'){checks[0].checked=true;checks[1].checked=false;checks[1].disabled=true}else if(type.value==='Record label'){checks.forEach(c=>{c.checked=true;c.disabled=false})}else checks.forEach(c=>c.disabled=false)});
 document.getElementById('request-form').addEventListener('submit',e=>{e.preventDefault();const selected=checks.filter(c=>c.checked);document.getElementById('status').textContent=selected.length?'Preview only — your information has not been sent. Submission will be enabled once OCO’s application service is connected.':'Please select at least one platform.'});
 
+
+
+</script>
+<aside class="cookie-banner" id="cookie-banner" role="dialog" aria-modal="false" aria-labelledby="cookie-title" aria-describedby="cookie-description">
+  <div class="cookie-kicker">A note from Pearl Music</div>
+  <h2 id="cookie-title">Your privacy, your choice.</h2>
+  <p id="cookie-description"><strong>Pearl Music</strong> would like to use cookies and similar technologies to keep this website working, remember your preferences, and understand how the site is used. You can accept all, reject optional cookies, or customise your choices. Essential cookies are always on.</p>
+  <div class="cookie-actions">
+    <button class="cookie-primary" id="cookie-accept" type="button">Accept all</button>
+    <button id="cookie-reject" type="button">Reject optional</button>
+    <button id="cookie-customise" type="button" aria-expanded="false" aria-controls="cookie-options">Customise</button>
+  </div>
+  <div class="cookie-options" id="cookie-options">
+    <div class="cookie-option"><div><strong>Essential</strong><small>Required for core website functions.</small></div><span class="cookie-required">ALWAYS ON</span></div>
+    <label class="cookie-option"><span><strong>Preferences</strong><small>Remember choices such as display settings.</small></span><input id="cookie-preferences" type="checkbox"></label>
+    <label class="cookie-option"><span><strong>Analytics</strong><small>Help understand how visitors use the website.</small></span><input id="cookie-analytics" type="checkbox"></label>
+    <label class="cookie-option"><span><strong>Marketing</strong><small>Used for relevant campaign measurement.</small></span><input id="cookie-marketing" type="checkbox"></label>
+    <button class="cookie-save" id="cookie-save" type="button">Save my choices</button>
+  </div>
+</aside>
+<button class="cookie-fab" id="cookie-settings" type="button" aria-label="Cookie settings" title="Cookie settings">
+  <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <path d="M17.3 4.1c-.2 2.7 1.8 4.8 4.5 4.8.5 0 1-.1 1.5-.3.1.5.2 1 .2 1.5 0 2.4 1.9 4.3 4.3 4.3.2 0 .4 0 .6-.1.2 1 .3 2 .3 3.1 0 7.1-5.7 12.8-12.8 12.8S3.1 24.5 3.1 17.4 8.8 4.6 15.9 4.6c.5 0 .9 0 1.4-.1Z" fill="currentColor"/>
+    <circle cx="11" cy="13" r="1.5" fill="#111"/><circle cx="18" cy="19" r="1.5" fill="#111"/><circle cx="11.5" cy="22" r="1.2" fill="#111"/><circle cx="23" cy="14" r="1.1" fill="#111"/>
+  </svg>
+</button>
+<script>
 /* Cookie consent is stored as a first-party preference cookie. No optional
    tracking scripts are loaded by this page; categories are ready for future integrations. */
 (()=>{
@@ -117,30 +144,7 @@ document.getElementById('request-form').addEventListener('submit',e=>{e.preventD
  settings.addEventListener('click',open);
  if(!read())open();
 })();
-
 </script>
-<aside class="cookie-banner" id="cookie-banner" role="dialog" aria-modal="false" aria-labelledby="cookie-title" aria-describedby="cookie-description">
-  <div class="cookie-kicker">A note from Pearl Music</div>
-  <h2 id="cookie-title">Your privacy, your choice.</h2>
-  <p id="cookie-description"><strong>Pearl Music</strong> would like to use cookies and similar technologies to keep this website working, remember your preferences, and understand how the site is used. You can accept all, reject optional cookies, or customise your choices. Essential cookies are always on.</p>
-  <div class="cookie-actions">
-    <button class="cookie-primary" id="cookie-accept" type="button">Accept all</button>
-    <button id="cookie-reject" type="button">Reject optional</button>
-    <button id="cookie-customise" type="button" aria-expanded="false" aria-controls="cookie-options">Customise</button>
-  </div>
-  <div class="cookie-options" id="cookie-options">
-    <div class="cookie-option"><div><strong>Essential</strong><small>Required for core website functions.</small></div><span class="cookie-required">ALWAYS ON</span></div>
-    <label class="cookie-option"><span><strong>Preferences</strong><small>Remember choices such as display settings.</small></span><input id="cookie-preferences" type="checkbox"></label>
-    <label class="cookie-option"><span><strong>Analytics</strong><small>Help understand how visitors use the website.</small></span><input id="cookie-analytics" type="checkbox"></label>
-    <label class="cookie-option"><span><strong>Marketing</strong><small>Used for relevant campaign measurement.</small></span><input id="cookie-marketing" type="checkbox"></label>
-    <button class="cookie-save" id="cookie-save" type="button">Save my choices</button>
-  </div>
-</aside>
-<button class="cookie-fab" id="cookie-settings" type="button" aria-label="Cookie settings" title="Cookie settings">
-  <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <path d="M17.3 4.1c-.2 2.7 1.8 4.8 4.5 4.8.5 0 1-.1 1.5-.3.1.5.2 1 .2 1.5 0 2.4 1.9 4.3 4.3 4.3.2 0 .4 0 .6-.1.2 1 .3 2 .3 3.1 0 7.1-5.7 12.8-12.8 12.8S3.1 24.5 3.1 17.4 8.8 4.6 15.9 4.6c.5 0 .9 0 1.4-.1Z" fill="currentColor"/>
-    <circle cx="11" cy="13" r="1.5" fill="#111"/><circle cx="18" cy="19" r="1.5" fill="#111"/><circle cx="11.5" cy="22" r="1.2" fill="#111"/><circle cx="23" cy="14" r="1.1" fill="#111"/>
-  </svg>
-</button>
+
 
 </body></html>
