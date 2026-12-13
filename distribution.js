@@ -27,21 +27,21 @@
     showWorkspace(session.user);
   }
   async function loadArtists(){
-    const {data,error}=await db.from("in_music_home_artists").select("id,artist_name,slug").eq("is_active",true).order("artist_name");
+    const {data,error}=await db.from("artists").select("id,artist_name:name,slug").eq("is_in_home_artist",true).eq("in_home_is_active",true).order("artist_name");
     if(error){say(createStatus,error.message,true);return;}
     artists=data||[];
     $("#artist").innerHTML='<option value="">Choose artist</option>'+artists.map(a=>'<option value="'+a.id+'">'+escapeHtml(a.artist_name)+'</option>').join("");
   }
   async function loadReleases(){
     const box=$("#release-list");box.innerHTML='<p class="muted">Loading releases…</p>';
-    const {data,error}=await db.from("oco_releases").select("id,title,release_type,release_date,status,created_at,artist:in_music_home_artists(artist_name)").order("created_at",{ascending:false});
+    const {data,error}=await db.from("oco_releases").select("id,title,release_type,release_date,status,created_at,artist:artists(name)").order("created_at",{ascending:false});
     if(error){box.innerHTML='<p class="muted">Could not load releases: '+escapeHtml(error.message)+'</p>';return;}
     if(!data?.length){box.innerHTML='<p class="muted">No OCO releases yet. Your prepared releases will appear here.</p>';return;}
     box.innerHTML="";
     for(const release of data){
       const {data:tracks}=await db.from("oco_release_tracks").select("id,release_id,title,track_number,synced_lyrics,lyrics_source").eq("release_id",release.id).order("track_number");
       const item=document.createElement("article");item.className="release-item";
-      item.innerHTML='<div class="release-top"><div><h3>'+escapeHtml(release.title)+'</h3><div class="release-meta">'+escapeHtml(release.artist?.artist_name||"In-Home Artist")+' · '+escapeHtml(release.release_type.toUpperCase())+' · '+(tracks?.length||0)+' track(s)<br>'+escapeHtml(release.release_date||"Date not set")+'</div></div><span class="status-pill">'+escapeHtml(release.status.toUpperCase())+'</span></div><div class="release-actions"></div><div class="track-editors"></div>';
+      item.innerHTML='<div class="release-top"><div><h3>'+escapeHtml(release.title)+'</h3><div class="release-meta">'+escapeHtml(release.artist?.name||"In-Home Artist")+' · '+escapeHtml(release.release_type.toUpperCase())+' · '+(tracks?.length||0)+' track(s)<br>'+escapeHtml(release.release_date||"Date not set")+'</div></div><span class="status-pill">'+escapeHtml(release.status.toUpperCase())+'</span></div><div class="release-actions"></div><div class="track-editors"></div>';
       const actions=item.querySelector(".release-actions");
       if(release.status==="ready") {const b=document.createElement("button");b.className="publish";b.textContent="Distribute to Clear";b.addEventListener("click",()=>distribute(release));actions.append(b);}
       if(release.status==="distributed"){const b=document.createElement("button");b.textContent="Withdraw from Clear";b.addEventListener("click",()=>withdraw(release));actions.append(b);}
@@ -97,7 +97,7 @@
     if(!artistId||!cover||!cards.length){say(createStatus,"Choose an artist, cover artwork and at least one track.",true);return;}
     if(type==="single"&&cards.length!==1){say(createStatus,"A single must contain exactly one track.",true);return;}
     if(cards.some(c=>!c.querySelector(".track-title").value.trim()||!c.querySelector(".track-audio").files[0])){say(createStatus,"Every track needs a title and a finished master file.",true);return;}
-    const {data:release,error}=await db.from("oco_releases").insert({home_artist_id:artistId,title,release_type:type,release_date:$("#release-date").value||null,description:$("#description").value.trim(),created_by:currentUser.id,status:"draft"}).select().single();
+    const {data:release,error}=await db.from("oco_releases").insert({artist_id:artistId,title,release_type:type,release_date:$("#release-date").value||null,description:$("#description").value.trim(),created_by:currentUser.id,status:"draft"}).select().single();
     if(error){say(createStatus,error.message,true);return;}
     const ext=(file)=>file.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g,"")||"bin";
     const coverPath="oco/"+release.id+"/cover."+ext(cover);
