@@ -14,6 +14,10 @@ set lyrics_draft=synced_lyrics,
     lyrics_synced_at=coalesce(lyrics_synced_at,lyrics_updated_at,created_at)
 where lyrics_draft='[]'::jsonb and synced_lyrics<>'[]'::jsonb;
 
+update public.oco_release_tracks
+set lyrics_synced_at=coalesce(lyrics_synced_at,lyrics_updated_at,created_at)
+where lyrics_source='oco' and synced_lyrics<>'[]'::jsonb;
+
 create or replace function public.oco_sync_clear_track_lyrics()
 returns trigger
 language plpgsql
