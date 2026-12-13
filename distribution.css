@@ -9,3 +9,14 @@
 .lyrics-actions button:disabled{opacity:.45;cursor:not-allowed}
 .lyrics-actions .sync-lyrics{background:var(--green)}
 .lyrics-status{font-size:10px;color:#666;line-height:1.5}
+
+.lyrics-import-label{display:grid;gap:8px;margin-top:12px;font-size:10px;font-weight:700;color:#555}
+.lyrics-import-label input{font-size:10px;max-width:100%}
+.release-editor{margin-top:14px;padding:16px;background:#f7f7f4;border:1px solid var(--line)}
+.draft-edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.draft-edit-grid label{display:grid;gap:7px;font-size:10px;font-weight:700}
+.draft-edit-grid input,.draft-edit-grid select,.draft-edit-grid textarea,.draft-track-row input{width:100%;border:0;border-bottom:1px solid #bbb;background:transparent;padding:9px 0;font:12px var(--sans);color:#111}
+.draft-edit-grid .edit-description-label{grid-column:1/-1}
+.draft-track-edits{display:grid;gap:9px;margin-top:18px;padding-top:15px;border-top:1px solid var(--line)}
+.draft-track-row{display:grid;grid-template-columns:75px 1fr;align-items:center;gap:12px;font:9px var(--mono);color:#777}
+@media(max-width:600px){.draft-edit-grid{grid-template-columns:1fr}.draft-edit-grid .edit-description-label{grid-column:auto}}
