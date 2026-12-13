@@ -7,7 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="distribution.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="distribution.js?v=3"></script>
+<script defer src="distribution.js?v=4"></script>
 </head>
 <body>
 <header class="topbar"><a class="brand" href="index.html"><span class="mark">OCO</span><span class="brand-note">OPEN CHANNEL OPERATION</span></a><div class="top-actions"><a href="index.html">OCO home</a><button id="signout" class="quiet" hidden>Sign out</button></div></header>
@@ -49,6 +49,6 @@
 <div class="track-card-head"><strong class="track-index">TRACK 01</strong><button class="remove-track" type="button" aria-label="Remove track">Remove</button></div>
 <label>Track title<input class="track-title" required maxlength="160" placeholder="Song title"></label>
 <label>Finished master<input class="track-audio" type="file" accept="audio/wav,audio/x-wav,audio/flac,audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/aiff,audio/x-aiff" required><small>WAV, FLAC, MP3, AAC, OGG or AIFF. Up to 500 MB.</small></label>
-<label>Lyrics draft <span class="optional">OPTIONAL · SAVE FIRST, SYNC TO CLEAR WHEN READY</span><textarea class="track-lyrics" rows="3" placeholder='[{"time":0,"text":"First lyric line"},{"time":4.2,"text":"Next line"}]'></textarea></label>
+<label>Import lyrics <span class="optional">OPTIONAL · .LRC, .TXT OR .SRT</span><input class="track-lyrics" type="file" accept=".lrc,.txt,.srt,text/plain"><small>Import a standard lyrics file. Review and edit it before syncing to Clear.</small></label>
 </div></template>
 </body></html>
