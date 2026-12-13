@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f5f2">
+<link rel="icon" type="image/svg+xml" href="favicon.svg"><title>Sync lyrics • OCO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="lyrics-sync.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="lyrics-sync.js?v=1"></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="distribution.html"><span class="mark">OCO</span><span class="brand-note">OPEN CHANNEL OPERATION</span></a><div class="top-actions"><a href="distribution.html">← Distribution</a><button id="signout" class="quiet" hidden>Sign out</button></div></header>
+<main class="sync-shell">
+<section id="login-view" class="login-view" hidden>
+<div class="eyebrow">EMPLOYEE WORKSPACE</div><h1>Sync your lyrics.</h1><p class="lede">Sign in with your Hrmnx employee account to time lyrics against a distributed master and publish them to Clear.</p>
+<form id="login-form" class="panel login-form"><label>Email address<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Continue <span>↗</span></button><p id="login-status" class="status" role="status"></p></form>
+</section>
+<section id="workspace" hidden>
+<div class="workspace-head"><div><div class="eyebrow">OCO / LYRICS STUDIO</div><h1>Sync lyrics</h1><p class="lede">Play a distributed master, then press Spacebar at the start of each lyric line.</p></div><div class="workspace-user" id="user-label"></div></div>
+<div class="sync-layout">
+<aside class="panel sync-library">
+<div class="eyebrow">DISTRIBUTED RELEASES</div><label class="release-picker">Choose a release<select id="release-select"><option value="">Loading releases…</option></select></label>
+<div id="track-list" class="track-list"><p class="muted">Choose a release to see its tracks.</p></div>
+</aside>
+<section class="panel sync-editor">
+<div id="editor-empty" class="editor-empty"><span class="empty-mark">OCO</span><h2>Choose a track</h2><p>Select a distributed song to open its lyrics and audio master.</p></div>
+<div id="editor" hidden>
+<div class="editor-heading"><div><div class="eyebrow" id="release-label">RELEASE</div><h2 id="track-title">Track title</h2><p id="track-artist" class="muted"></p></div><span id="sync-state" class="state-pill">Draft</span></div>
+<div class="audio-workspace">
+<div class="audio-topline"><span>MASTER PLAYBACK</span><strong id="audio-time">0:00.00</strong></div>
+<audio id="master-audio" controls preload="metadata"></audio>
+<p class="keyboard-hint"><kbd>Spacebar</kbd> stamps the next unsynced lyric at the current playback position. Keep the audio player out of keyboard focus while syncing.</p>
+</div>
+<div class="lyrics-toolbar"><div><div class="eyebrow">LYRICS TIMELINE</div><h3>Imported lyrics</h3></div><label class="import-button">Import .LRC / .TXT / .SRT<input id="lyrics-file" type="file" accept=".lrc,.txt,.srt,text/plain"></label></div>
+<div id="lyrics-lines" class="lyrics-lines"><p class="muted">Import a lyrics file or add your first line.</p></div>
+<div class="line-tools"><button id="add-line" class="outline" type="button">+ Add line</button><button id="stamp-next" class="outline" type="button">Stamp next line</button></div>
+<div class="sync-footer"><p id="editor-status" class="status" role="status">Import lyrics, start playback, and stamp each line with Spacebar.</p><div class="sync-actions"><button id="save-draft" class="outline" type="button">Save draft</button><button id="sync-clear" class="primary" type="button">Sync lyrics to Clear <span>↗</span></button></div></div>
+</div>
+</section>
+</div>
+</section>
+</main>
+<footer><span>OCO · LYRICS STUDIO</span><span>© 2026 PEARL MUSIC</span></footer>
+</body></html>
