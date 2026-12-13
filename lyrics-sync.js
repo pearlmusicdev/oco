@@ -60,7 +60,7 @@
     releases=data||[];
     select.innerHTML='<option value="">Choose a release</option>'+releases.map(r=>'<option value="'+r.id+'">'+esc(r.artist?.name||"Artist")+" · "+esc(r.title)+'</option>').join("");
     const wanted=new URLSearchParams(location.search).get("release");
-    if(wanted&&releases.some(r=>r.id===wanted)){select.value=wanted;await loadTracks(wanted);}
+    if(wanted&&releases.some(r=>r.id===wanted)){select.value=wanted;await loadTracks(wanted);if(tracks[0])await openTrack(tracks[0]);}
   }
   async function loadTracks(releaseId){
     if(dirty&&!confirm("Discard the unsaved lyric timing changes?")){$("#release-select").value=activeRelease?.id||"";return;}
