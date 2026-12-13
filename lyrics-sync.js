@@ -12,6 +12,7 @@
     const ext=file.name.split(".").pop().toLowerCase(),out=[];
     if(ext==="lrc"){
       for(const row of raw.replace(/^\uFEFF/,"").split(/\r?\n/)){
+        if(/^\[(ar|ti|al|by|re|ve|length|offset):/i.test(row.trim()))continue;
         const matches=[...row.matchAll(/\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]/g)];
         const text=row.replace(/(?:\[\d{1,2}:\d{2}(?:\.\d{1,3})?\])+\s*/g,"").trim();
         if(text)matches.length?matches.forEach(m=>out.push({time:Number(m[1])*60+Number(m[2])+Number(m[3]||0)/Math.pow(10,(m[3]||"").length||1),text})):out.push({time:null,text});
