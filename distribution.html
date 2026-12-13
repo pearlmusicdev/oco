@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f5f2">
+<link rel="icon" type="image/svg+xml" href="favicon.svg"><title>OCO Distribution • Employee workspace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="distribution.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="distribution.js"></script>
+</head>
+<body>
+<header class="topbar"><a class="brand" href="index.html"><span class="mark">OCO</span><span class="brand-note">OPEN CHANNEL OPERATION</span></a><div class="top-actions"><a href="index.html">OCO home</a><button id="signout" class="quiet" hidden>Sign out</button></div></header>
+<main class="shell">
+<section id="login-view" class="login-view">
+<div class="eyebrow">EMPLOYEE WORKSPACE</div><h1>Music, ready<br>for its next step.</h1><p class="lede">Sign in with your Hrmnx employee account to prepare and distribute finished In-Home Artist releases to Clear.</p>
+<form id="login-form" class="panel login-form"><label>Email address<input id="email" type="email" autocomplete="username" required placeholder="name@example.com"></label><label>Password<input id="password" type="password" autocomplete="current-password" required></label><button class="primary" type="submit">Continue <span>↗</span></button><p id="login-status" class="status" role="status"></p></form>
+</section>
+<section id="workspace" hidden>
+<div class="workspace-head"><div><div class="eyebrow">OCO / DISTRIBUTION</div><h1>Release workspace</h1><p class="lede">Finished In-Home Artist masters, delivered to Clear.</p></div><div class="workspace-user" id="user-label"></div></div>
+<div class="notice"><strong>OCO distribution only.</strong> These are finished masters. DEMs continue to be released separately through InDesign.</div>
+<div class="workspace-grid">
+<section class="panel create-panel">
+<div class="panel-heading"><div><div class="eyebrow">NEW DISTRIBUTION</div><h2>Prepare a release</h2></div><span class="step-number">01</span></div>
+<form id="release-form">
+<div class="field-grid">
+<label>In-Home Artist<select id="artist" required><option value="">Choose artist</option></select></label>
+<label>Release title<input id="release-title" required maxlength="160" placeholder="Release title"></label>
+<label>Release type<select id="release-type" required><option value="single">Single</option><option value="ep">EP</option><option value="album">Album</option></select></label>
+<label>Release date<input id="release-date" type="date"></label>
+<label class="full">Cover artwork<input id="cover-file" type="file" accept="image/jpeg,image/png,image/webp" required><small>JPG, PNG or WebP. Artwork is displayed in Clear.</small></label>
+<label class="full">Description<textarea id="description" rows="2" placeholder="Optional release description"></textarea></label>
+</div>
+<div class="tracks-heading"><div><div class="eyebrow">AUDIO MASTERS</div><h3>Tracklist</h3></div><button id="add-track" class="outline" type="button">+ Add track</button></div>
+<div id="track-list" class="track-list"></div>
+<button class="primary submit-release" type="submit">Save release as ready <span>↗</span></button>
+<p id="create-status" class="status" role="status"></p>
+</form>
+</section>
+<section class="panel releases-panel">
+<div class="panel-heading"><div><div class="eyebrow">CATALOGUE</div><h2>Distribution history</h2></div><button id="refresh" class="quiet">Refresh ↻</button></div>
+<div id="release-list" class="release-list"><p class="muted">Loading releases…</p></div>
+</section>
+</div>
+</section>
+</main>
+<footer><span>OCO · OPEN CHANNEL OPERATION</span><span>© 2026 PEARL MUSIC</span></footer>
+<template id="track-template"><div class="track-card">
+<div class="track-card-head"><strong class="track-index">TRACK 01</strong><button class="remove-track" type="button" aria-label="Remove track">Remove</button></div>
+<label>Track title<input class="track-title" required maxlength="160" placeholder="Song title"></label>
+<label>Finished master<input class="track-audio" type="file" accept="audio/wav,audio/x-wav,audio/flac,audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/aiff,audio/x-aiff" required><small>WAV, FLAC, MP3, AAC, OGG or AIFF. Up to 500 MB.</small></label>
+<label>Synced lyrics <span class="optional">OPTIONAL · CAN BE ADDED LATER</span><textarea class="track-lyrics" rows="3" placeholder='[{"time":0,"text":"First lyric line"},{"time":4.2,"text":"Next line"}]'></textarea></label>
+</div></template>
+</body></html>
