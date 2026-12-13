@@ -158,7 +158,6 @@
     if(!confirm('Permanently delete the draft "'+release.title+'" and its track records? Uploaded master files may remain in storage.'))return;
     const {error}=await db.from("oco_releases").delete().eq("id",release.id).in("status",["draft","ready"]);
     if(error){alert("Could not delete draft: "+error.message);return;}
-    await db.from("oco_distribution_events").insert({release_id:null,event_type:"draft_deleted",actor_id:currentUser.id,details:{release_title:release.title,release_id:release.id}});
     loadReleases();
   }
   async function distribute(release){
