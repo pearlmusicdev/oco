@@ -8,6 +8,45 @@
   let currentUser=null, artists=[];
   const escapeHtml = v => String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const say=(el,msg,bad=false)=>{el.textContent=msg;el.style.color=bad?"#9b3d32":"#666";};
+  function parseLyricsText(raw, filename="lyrics.txt"){
+    const lines=String(raw||"").replace(/^\uFEFF/,"").split(/\r?\n/);
+    const lrc=/\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]/;
+    const entries=[];
+    for(const line of lines){
+      const clean=line.trim(); if(!clean||/^\[(ar|ti|al|by|re|ve|length|offset):/i.test(clean)) continue;
+      const matches=[...clean.matchAll(/\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]/g)];
+      if(matches.length){
+        const text=clean.replace(/(?:\[\d{1,2}:\d{2}(?:\.\d{1,3})?\])+\s*/g,"").trim();
+        if(text) matches.forEach(m=>{const fraction=(m[3]||"").padEnd(2,"0").slice(0,2);entries.push({time:Number(m[1])*60+Number(m[2])+Number(fraction)/100,text});});
+      } else {
+        const srt=clean.match(/^(\d{2}):(\d{2}):(\d{2})[,.](\d{3})\s*-->\s*(\d{2}):(\d{2}):(\d{2})[,.](\d{3})$/);
+        if(srt) continue;
+        if(!/^\d+$/.test(clean)) entries.push({time:null,text:clean});
+      }
+    }
+    return entries;
+  }
+  async function readLyricsFile(file){
+    if(!file) return [];
+    const ext=file.name.split(".").pop().toLowerCase();
+    if(!["lrc","txt","srt"].includes(ext)) throw new Error("Please choose an .lrc, .txt or .srt lyrics file.");
+    const raw=await file.text();
+    if(ext==="srt"){
+      const blocks=raw.replace(/\r/g,"").split(/\n\s*\n/);
+      const out=[];
+      for(const block of blocks){
+        const m=block.match(/(\d{2}):(\d{2}):(\d{2})[,.](\d{3})\s*-->[^\n]*\n([\s\S]*)/);
+        if(m){const time=Number(m[1])*3600+Number(m[2])*60+Number(m[3])+Number(m[4])/1000;const text=m[5].replace(/<[^>]+>/g," ").replace(/\s*\n\s*/g," ").trim();if(text)out.push({time,text});}
+      }
+      return out;
+    }
+    return parseLyricsText(raw,file.name);
+  }
+  function lyricsText(lyrics){return (Array.isArray(lyrics)?lyrics:[]).map(x=>typeof x==="string"?x:(x?.text||"")).join("\n");}
+  function lyricsFromEditor(text,previous=[]){
+    const old=Array.isArray(previous)?previous:[];
+    return String(text||"").split(/\r?\n/).map((line,i)=>({time:old[i]?.text===line.trim()?old[i].time:null,text:line.trim()})).filter(x=>x.text);
+  }
   function addTrack(){
     const node=trackTemplate.content.firstElementChild.cloneNode(true);
     node.querySelector(".remove-track").addEventListener("click",()=>{node.remove();renumberTracks();});
@@ -27,65 +66,100 @@
     showWorkspace(session.user);
   }
   async function loadArtists(){
-    const {data,error}=await db.from("artists").select("id,artist_name:name,slug").eq("is_in_home_artist",true).eq("in_home_is_active",true).order("artist_name");
+    const {data,error}=await db.from("artists").select("id,name,slug").eq("is_in_home_artist",true).eq("in_home_is_active",true).order("name");
     if(error){say(createStatus,error.message,true);return;}
     artists=data||[];
-    $("#artist").innerHTML='<option value="">Choose artist</option>'+artists.map(a=>'<option value="'+a.id+'">'+escapeHtml(a.artist_name)+'</option>').join("");
+    $("#artist").innerHTML='<option value="">Choose artist</option>'+artists.map(a=>'<option value="'+a.id+'">'+escapeHtml(a.name)+'</option>').join("");
   }
   async function loadReleases(){
     const box=$("#release-list");box.innerHTML='<p class="muted">Loading releases…</p>';
-    const {data,error}=await db.from("oco_releases").select("id,title,release_type,release_date,status,created_at,artist:artists!oco_releases_artist_id_fkey(name)").order("created_at",{ascending:false});
+    const {data,error}=await db.from("oco_releases").select("id,title,release_type,release_date,status,description,created_at,artist:artists!oco_releases_artist_id_fkey(name)").order("created_at",{ascending:false});
     if(error){box.innerHTML='<p class="muted">Could not load releases: '+escapeHtml(error.message)+'</p>';return;}
     if(!data?.length){box.innerHTML='<p class="muted">No OCO releases yet. Your prepared releases will appear here.</p>';return;}
     box.innerHTML="";
     for(const release of data){
-      const {data:tracks}=await db.from("oco_release_tracks").select("id,release_id,title,track_number,synced_lyrics,lyrics_draft,lyrics_source,lyrics_updated_at,lyrics_synced_at,lyrics_draft_updated_at").eq("release_id",release.id).order("track_number");
+      const {data:tracks,error:trackError}=await db.from("oco_release_tracks").select("id,release_id,title,track_number,synced_lyrics,lyrics_draft,lyrics_source,lyrics_updated_at,lyrics_synced_at,lyrics_draft_updated_at").eq("release_id",release.id).order("track_number");
       const item=document.createElement("article");item.className="release-item";
-      item.innerHTML='<div class="release-top"><div><h3>'+escapeHtml(release.title)+'</h3><div class="release-meta">'+escapeHtml(release.artist?.name||"In-Home Artist")+' · '+escapeHtml(release.release_type.toUpperCase())+' · '+(tracks?.length||0)+' track(s)<br>'+escapeHtml(release.release_date||"Date not set")+'</div></div><span class="status-pill">'+escapeHtml(release.status.toUpperCase())+'</span></div><div class="release-actions"></div><div class="track-editors"></div>';
+      item.innerHTML='<div class="release-top"><div><h3>'+escapeHtml(release.title)+'</h3><div class="release-meta">'+escapeHtml(release.artist?.name||"In-Home Artist")+' · '+escapeHtml(release.release_type.toUpperCase())+' · '+(tracks?.length||0)+' track(s)<br>'+escapeHtml(release.release_date||"Date not set")+'</div></div><span class="status-pill">'+escapeHtml(release.status.toUpperCase())+'</span></div><div class="release-actions"></div><div class="release-editor" hidden></div><div class="track-editors"></div>';
+      if(trackError){item.querySelector(".track-editors").textContent="Could not load tracks: "+trackError.message;}
       const actions=item.querySelector(".release-actions");
+      if(release.status!=="distributed"&&release.status!=="withdrawn"){
+        const open=document.createElement("button");open.textContent="Open / edit draft";open.addEventListener("click",()=>toggleReleaseEditor(release,tracks||[],item));actions.append(open);
+        const del=document.createElement("button");del.textContent="Delete draft";del.addEventListener("click",()=>deleteDraft(release));actions.append(del);
+      }
       if(release.status==="ready") {const b=document.createElement("button");b.className="publish";b.textContent="Distribute to Clear";b.addEventListener("click",()=>distribute(release));actions.append(b);}
       if(release.status==="distributed"){const b=document.createElement("button");b.textContent="Withdraw from Clear";b.addEventListener("click",()=>withdraw(release));actions.append(b);}
       const editors=item.querySelector(".track-editors");
-      (tracks||[]).forEach(track=>{
-        const details=document.createElement("details");details.className="track-editor";
-        const draft=Array.isArray(track.lyrics_draft)?track.lyrics_draft:(track.synced_lyrics||[]);
-        const lyricState=track.lyrics_synced_at?"Synced to Clear":(track.lyrics_draft_updated_at?"Draft saved":"No lyrics yet");
-        details.innerHTML='<summary>Lyrics · '+escapeHtml(track.title)+' · '+escapeHtml(lyricState)+'</summary><textarea aria-label="Lyrics JSON draft">'+escapeHtml(JSON.stringify(draft,null,2))+'</textarea><div class="lyrics-actions"><button class="save-lyrics" type="button">Save lyrics draft</button><button class="sync-lyrics" type="button" '+(release.status==="distributed"?"":"disabled")+'>'+(release.status==="distributed"?"Sync to Clear":"Available after distribution")+'</button><span class="lyrics-status" role="status"></span></div>';
-        details.querySelector(".save-lyrics").addEventListener("click",()=>saveLyrics(track,details));
-        details.querySelector(".sync-lyrics").addEventListener("click",()=>syncLyrics(track,details,release));
-        editors.append(details);
-      });
+      (tracks||[]).forEach(track=>renderLyricsEditor(track,release,editors));
       box.append(item);
     }
   }
-  function parseLyrics(details){
-    let lyrics;
-    try{lyrics=JSON.parse(details.querySelector("textarea").value||"[]");if(!Array.isArray(lyrics))throw new Error("Lyrics must be a JSON array.");}
-    catch(e){throw e;}
-    return lyrics;
+  function renderLyricsEditor(track,release,editors){
+    const details=document.createElement("details");details.className="track-editor";
+    const draft=Array.isArray(track.lyrics_draft)?track.lyrics_draft:(track.synced_lyrics||[]);
+    const lyricState=track.lyrics_synced_at?"Synced to Clear":(track.lyrics_draft_updated_at?"Draft saved":"No lyrics yet");
+    details.innerHTML='<summary>Lyrics · '+escapeHtml(track.title)+' · '+escapeHtml(lyricState)+'</summary><label class="lyrics-import-label">Import lyrics file (.lrc, .txt or .srt)<input class="lyrics-import" type="file" accept=".lrc,.txt,.srt,text/plain"></label><textarea aria-label="Lyrics preview and editor" placeholder="Import a lyrics file, or type one lyric line per row">'+escapeHtml(lyricsText(draft))+'</textarea><div class="lyrics-actions"><button class="save-lyrics" type="button">Save lyrics draft</button><button class="sync-lyrics" type="button" '+(release.status==="distributed"?"":"disabled")+'>'+(release.status==="distributed"?"Sync to Clear":"Available after distribution")+'</button><span class="lyrics-status" role="status"></span></div>';
+    const textarea=details.querySelector("textarea"),fileInput=details.querySelector(".lyrics-import");
+    fileInput.addEventListener("change",async()=>{try{const parsed=await readLyricsFile(fileInput.files[0]);textarea.value=lyricsText(parsed);textarea.dataset.imported=JSON.stringify(parsed);say(details.querySelector(".lyrics-status"),"Imported "+parsed.length+" lyric lines. Save draft when ready.");}catch(e){say(details.querySelector(".lyrics-status"),e.message,true);}});
+    details.querySelector(".save-lyrics").addEventListener("click",()=>saveLyrics(track,details));
+    details.querySelector(".sync-lyrics").addEventListener("click",()=>syncLyrics(track,details,release));
+    editors.append(details);
+  }
+  function parseEditorLyrics(details,track){
+    const area=details.querySelector("textarea"),previous=area.dataset.imported?JSON.parse(area.dataset.imported):(track.lyrics_draft||[]);
+    return lyricsFromEditor(area.value,previous);
   }
   async function saveLyrics(track,details){
     const status=details.querySelector(".lyrics-status");
-    let lyrics;try{lyrics=parseLyrics(details);}catch(e){say(status,"Please check the lyrics JSON: "+e.message,true);return;}
-    const now=new Date().toISOString();
+    const lyrics=parseEditorLyrics(details,track),now=new Date().toISOString();
     const {error}=await db.from("oco_release_tracks").update({lyrics_draft:lyrics,lyrics_draft_updated_at:now}).eq("id",track.id);
     if(error){say(status,"Could not save lyrics draft: "+error.message,true);return;}
-    track.lyrics_draft=lyrics;track.lyrics_draft_updated_at=now;
+    track.lyrics_draft=lyrics;track.lyrics_draft_updated_at=now;details.querySelector("textarea").dataset.imported=JSON.stringify(lyrics);
     await db.from("oco_distribution_events").insert({release_id:track.release_id,event_type:"lyrics_draft_saved",actor_id:currentUser.id,details:{track_id:track.id,line_count:lyrics.length}});
     say(status,"Draft saved. It has not been sent to Clear.");
-    const summary=details.querySelector("summary");summary.textContent="Lyrics · "+track.title+" · Draft saved";
+    details.querySelector("summary").textContent="Lyrics · "+track.title+" · Draft saved";
   }
   async function syncLyrics(track,details,release){
     const status=details.querySelector(".lyrics-status");
     if(release.status!=="distributed"){say(status,"Distribute this release before syncing lyrics.",true);return;}
-    let current;try{current=parseLyrics(details);}catch(e){say(status,"Please check the lyrics JSON: "+e.message,true);return;}
-    if(JSON.stringify(current)!==JSON.stringify(track.lyrics_draft||[])){say(status,"Save the lyrics draft first, then sync it to Clear.",true);return;}
+    const lyrics=parseEditorLyrics(details,track);
+    if(JSON.stringify(lyrics)!==JSON.stringify(track.lyrics_draft||[])){say(status,"Save the lyrics draft first, then sync it to Clear.",true);return;}
+    if(!lyrics.length){say(status,"Import or enter lyrics before syncing.",true);return;}
     const now=new Date().toISOString();
-    const {error}=await db.from("oco_release_tracks").update({synced_lyrics:track.lyrics_draft||[],lyrics_source:"oco",lyrics_updated_at:now,lyrics_synced_at:now}).eq("id",track.id);
+    const {error}=await db.from("oco_release_tracks").update({synced_lyrics:lyrics,lyrics_source:"oco",lyrics_updated_at:now,lyrics_synced_at:now}).eq("id",track.id);
     if(error){say(status,"Could not sync lyrics: "+error.message,true);return;}
-    await db.from("oco_distribution_events").insert({release_id:track.release_id,event_type:"lyrics_synced_to_clear",actor_id:currentUser.id,details:{track_id:track.id,line_count:(track.lyrics_draft||[]).length}});
+    track.synced_lyrics=lyrics;track.lyrics_synced_at=now;
+    await db.from("oco_distribution_events").insert({release_id:track.release_id,event_type:"lyrics_synced_to_clear",actor_id:currentUser.id,details:{track_id:track.id,line_count:lyrics.length}});
     say(status,"Lyrics synced to Clear.");
     details.querySelector("summary").textContent="Lyrics · "+track.title+" · Synced to Clear";
+  }
+  function toggleReleaseEditor(release,tracks,item){
+    const panel=item.querySelector(".release-editor");
+    if(!panel.hidden){panel.hidden=true;return;}
+    panel.hidden=false;
+    panel.innerHTML='<div class="draft-edit-grid"><label>Release title<input class="edit-title" value="'+escapeHtml(release.title)+'"></label><label>Release type<select class="edit-type"><option value="single">Single</option><option value="ep">EP</option><option value="album">Album</option></select></label><label>Release date<input class="edit-date" type="date" value="'+escapeHtml(release.release_date||"")+'"></label><label class="edit-description-label">Description<textarea class="edit-description" rows="2">'+escapeHtml(release.description||"")+'</textarea></label></div><div class="draft-track-edits"></div><div class="lyrics-actions"><button class="save-release" type="button">Save draft changes</button><span class="draft-save-status" role="status"></span></div>';
+    panel.querySelector(".edit-type").value=release.release_type;
+    const trackBox=panel.querySelector(".draft-track-edits");
+    (tracks||[]).forEach(track=>{const row=document.createElement("label");row.className="draft-track-row";row.innerHTML='<span>Track '+track.track_number+'</span><input value="'+escapeHtml(track.title)+'" aria-label="Track title '+track.track_number+'">';row.dataset.id=track.id;trackBox.append(row);});
+    panel.querySelector(".save-release").addEventListener("click",async()=>{
+      const status=panel.querySelector(".draft-save-status");say(status,"Saving…");
+      const patch={title:panel.querySelector(".edit-title").value.trim(),release_type:panel.querySelector(".edit-type").value,release_date:panel.querySelector(".edit-date").value||null,description:panel.querySelector(".edit-description").value.trim()};
+      if(!patch.title){say(status,"Release title is required.",true);return;}
+      const {error}=await db.from("oco_releases").update(patch).eq("id",release.id);
+      if(error){say(status,error.message,true);return;}
+      for(const row of trackBox.querySelectorAll(".draft-track-row")){
+        const {error:e}=await db.from("oco_release_tracks").update({title:row.querySelector("input").value.trim()}).eq("id",row.dataset.id);
+        if(e){say(status,"Release saved, but a track title failed: "+e.message,true);return;}
+      }
+      say(status,"Draft changes saved.");loadReleases();
+    });
+  }
+  async function deleteDraft(release){
+    if(!confirm('Permanently delete the draft "'+release.title+'" and its track records? Uploaded master files may remain in storage.'))return;
+    const {error}=await db.from("oco_releases").delete().eq("id",release.id).in("status",["draft","ready"]);
+    if(error){alert("Could not delete draft: "+error.message);return;}
+    await db.from("oco_distribution_events").insert({release_id:null,event_type:"draft_deleted",actor_id:currentUser.id,details:{release_title:release.title,release_id:release.id}});
+    loadReleases();
   }
   async function distribute(release){
     const {data:tracks,error}=await db.from("oco_release_tracks").select("id,master_path").eq("release_id",release.id);
@@ -134,8 +208,8 @@
       const card=cards[i],file=card.querySelector(".track-audio").files[0],trackId=crypto.randomUUID(),path="masters/"+release.id+"/"+trackId+"."+ext(file);
       const {error:audioError}=await db.storage.from("oco-release-assets").upload(path,file,{upsert:false,contentType:file.type||"application/octet-stream"});
       if(audioError){say(createStatus,"Master upload failed for track "+(i+1)+": "+audioError.message,true);return;}
-      let lyrics=[];const raw=card.querySelector(".track-lyrics").value.trim();
-      if(raw){try{lyrics=JSON.parse(raw);if(!Array.isArray(lyrics))throw new Error("Lyrics must be an array.");}catch(err){say(createStatus,"Track "+(i+1)+" lyrics JSON: "+err.message,true);return;}}
+      let lyrics=[];const lyricsFile=card.querySelector(".track-lyrics").files[0];
+      try{if(lyricsFile)lyrics=await readLyricsFile(lyricsFile);}catch(err){say(createStatus,"Track "+(i+1)+" lyrics: "+err.message,true);return;}
       trackRows.push({id:trackId,release_id:release.id,track_number:i+1,title:card.querySelector(".track-title").value.trim(),master_path:path,synced_lyrics:[],lyrics_draft:lyrics,lyrics_draft_updated_at:lyrics.length?new Date().toISOString():null,lyrics_source:null,lyrics_updated_at:null,lyrics_synced_at:null});
     }
     const {error:tracksError}=await db.from("oco_release_tracks").insert(trackRows);
