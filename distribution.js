@@ -88,7 +88,7 @@
         const del=document.createElement("button");del.textContent="Delete draft";del.addEventListener("click",()=>deleteDraft(release));actions.append(del);
       }
       if(release.status==="ready") {const b=document.createElement("button");b.className="publish";b.textContent="Distribute to Clear";b.addEventListener("click",()=>distribute(release));actions.append(b);}
-      if(release.status==="distributed"){const b=document.createElement("button");b.textContent="Withdraw from Clear";b.addEventListener("click",()=>withdraw(release));actions.append(b);}
+      if(release.status==="distributed"){const lyrics=document.createElement("button");lyrics.textContent="Sync lyrics";lyrics.addEventListener("click",()=>{location.href="lyrics-sync.html?release="+encodeURIComponent(release.id);});actions.append(lyrics);const b=document.createElement("button");b.textContent="Withdraw from Clear";b.addEventListener("click",()=>withdraw(release));actions.append(b);}
       const editors=item.querySelector(".track-editors");
       (tracks||[]).forEach(track=>renderLyricsEditor(track,release,editors));
       box.append(item);
