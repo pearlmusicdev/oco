@@ -34,7 +34,7 @@
     root.querySelectorAll("[data-stamp]").forEach(button=>button.addEventListener("click",()=>stampLine(Number(button.dataset.stamp))));
     root.querySelectorAll("[data-remove]").forEach(button=>button.addEventListener("click",()=>{lines.splice(Number(button.dataset.remove),1);dirty=true;renderLines();setDirtyState();}));
   }
-  function setDirtyState(){const state=$("#sync-state");if(state)state.textContent=dirty?"Unsaved changes":activeTrack?.lyrics_synced_at?"Synced to Clear":"Draft";}
+  function setDirtyState(){const state=$("#sync-state");if(!state)return;const draftAt=activeTrack?.lyrics_draft_updated_at?new Date(activeTrack.lyrics_draft_updated_at).getTime():0,syncedAt=activeTrack?.lyrics_synced_at?new Date(activeTrack.lyrics_synced_at).getTime():0;state.textContent=dirty?"Unsaved changes":draftAt>syncedAt?"Draft saved":syncedAt?"Synced to Clear":"Draft";}
   function stampLine(index){
     if(!activeTrack||index<0||index>=lines.length)return;
     const time=Number(audio.currentTime)||0;lines[index].time=time;dirty=true;
@@ -78,7 +78,7 @@
     if(!track)return;
     if(dirty&&!confirm("Discard the unsaved lyric timing changes?"))return;
     activeTrack=track;lines=normalise(track.lyrics_draft?.length?track.lyrics_draft:track.synced_lyrics);dirty=false;
-    $("#editor-empty").hidden=true;$("#editor").hidden=false;$("#track-title").textContent=track.title;$("#track-artist").textContent=activeRelease?.artist?.name||"Hrmnx Artist";$("#release-label").textContent=(activeRelease?.title||"Release").toUpperCase();$("#sync-state").textContent=track.lyrics_synced_at?"Synced to Clear":track.lyrics_draft_updated_at?"Draft saved":"Draft";
+    $("#editor-empty").hidden=true;$("#editor").hidden=false;$("#track-title").textContent=track.title;$("#track-artist").textContent=activeRelease?.artist?.name||"Hrmnx Artist";$("#release-label").textContent=(activeRelease?.title||"Release").toUpperCase();setDirtyState();
     say($("#editor-status"),"Play the master, then press Spacebar at the start of each line.");
     renderLines();
     const {data,error}=await db.storage.from("oco-release-assets").createSignedUrl(track.master_path,3600);
