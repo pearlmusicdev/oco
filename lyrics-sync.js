@@ -7,14 +7,14 @@
   let user=null,releases=[],tracks=[],activeTrack=null,activeRelease=null,lines=[],dirty=false;
   const say=(el,msg,bad=false)=>{el.textContent=msg;el.style.color=bad?"#9b3d32":"#666";};
   const fmt=t=>{const n=Math.max(0,Number(t)||0),m=Math.floor(n/60),s=(n%60).toFixed(2).padStart(5,"0");return m+":"+s;};
-  const normalise=raw=>(Array.isArray(raw)?raw:Array.isArray(raw?.rules)?raw.rules:Array.isArray(raw?.lines)?raw.lines:[]).map(x=>typeof x==="string"?{time:null,text:x}:{time:Number.isFinite(Number(x?.time))?Number(x.time):null,text:String(x?.text??x?.lyric??"")}).filter(x=>x.text.trim());
+  const normalise=raw=>(Array.isArray(raw)?raw:Array.isArray(raw?.rules)?raw.rules:Array.isArray(raw?.lines)?raw.lines:[]).map(x=>typeof x==="string"?{time:null,text:x}:{time:x?.time!==null&&x?.time!==undefined&&Number.isFinite(Number(x.time))?Number(x.time):null,text:String(x?.text??x?.lyric??"")}).filter(x=>x.text.trim());
   function parseFile(file,raw){
     const ext=file.name.split(".").pop().toLowerCase(),out=[];
     if(ext==="lrc"){
       for(const row of raw.replace(/^\uFEFF/,"").split(/\r?\n/)){
         const matches=[...row.matchAll(/\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]/g)];
         const text=row.replace(/(?:\[\d{1,2}:\d{2}(?:\.\d{1,3})?\])+\s*/g,"").trim();
-        if(text)matches.length?matches.forEach(m=>out.push({time:Number(m[1])*60+Number(m[2])+Number((m[3]||"").padEnd(2,"0").slice(0,2))/100,text})):out.push({time:null,text});
+        if(text)matches.length?matches.forEach(m=>out.push({time:Number(m[1])*60+Number(m[2])+Number(m[3]||0)/Math.pow(10,(m[3]||"").length||1),text})):out.push({time:null,text});
       }
     }else if(ext==="srt"){
       raw.replace(/\r/g,"").split(/\n\s*\n/).forEach(block=>{
